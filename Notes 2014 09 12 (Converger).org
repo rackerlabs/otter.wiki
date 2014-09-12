@@ -16,7 +16,8 @@ Points:
 
   * The converger itself doesn't contain a loop, but there's a
     semantic loop in the behavior of the converger as part of the
-    entire system. Converger does an iteration, event triggers
+    entire system. Converger does an iteration, that triggers events,
+    which trigger iterations, et cetera.
   * The observer just gives us edge triggering. Its only job is to
     figure out which group some event pertains to, then firing off an
     event. In that sense, it is really a /map + filter/: it consumes

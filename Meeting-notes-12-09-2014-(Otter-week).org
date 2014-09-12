@@ -1,0 +1,57 @@
+* Basic components
+
+  * REST API :: Takes REST API calls; tells converger
+  * Observer :: Takes events (e.g. AtomHopper); tells converger
+  * Converger :: Takes a desired capacity, then makes it so
+
+  In the future, there will also be:
+
+  * Decisioner :: Figures out what the desired capacity is
+
+  Generic points:
+
+  * I still like "planner" better than "decisioner" --lvh
+
+* Battle plan
+
+  1. Basic implementation
+     1. Implement ~converge()~
+     2. In-memory ~IConverger~
+     3. Run inside API node
+
+* Different approaches to scaling
+
+  | Idea                    | Partition work across workers                           | Distribute work across workers                                                            |
+  | Picks...                | Consistency                                             | Availability                                                                              |
+  | Over...                 | Availability                                            | Consistency                                                                               |
+  | Hence...                | Always know which node is responsible for scaling group | Highly available                                                                          |
+  | But also...             | Sometimes downtime                                      | Sometimes overreact                                                                       |
+  | and needs tricks for... | Avoiding downtime (TODO: how?)                          | Fix mistakes thanks to tight control loop, maybe avoiding overreacting in the first place |
+  | Or, basically...        | Look Before You Leap                                    | Easier to Ask Forgiveness than Permission                                                 |
+  | Local state             | Allowed                                                 | Disallowed                                                                                |
+
+
+  Some tricks were discussed:
+
+  * Limit convergence e.g. max every 30s.
+    * Difference in implementation between two scaling approaches:
+      * When partitioning: you know you have a lock on the group, so
+        you can have some local state.
+      * When distributing: no local state because you have no
+        exclusive lock on the group. Needs a shared timepiece: ops
+        difficulty. Timepiece down? React anyway, if overreacting,
+        resolve in the next convergence iteration.
+  * 
+
+  Some generic points that were made:
+
+  * Tricks are cool, but they're apparently not very difficult to come
+    up with, and we don't actually know which ones we'll need (for
+    example: there was some doubt if we need to debounce convergence
+    scheduling). Conclusion: build something, throw it into staging,
+    see how it behaves. Fix problems only once we have proof they
+    exist.
+  * No matter what we pick, Nova/CLB is never going to start acting
+    like a CP system. This is purely an internal implementation
+    detail, and does not affect how the converger behaves as a
+    world-correcting loop. --lvh

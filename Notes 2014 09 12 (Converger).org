@@ -80,6 +80,9 @@ little better:
           * Worst outcome: massive revenue loss
       * So: have /lower/ bound as well as upper bound, and make those
         bounds asymmetric e.g. ~-1 <= amount <= 7~
+      * @glyph noted that if all workers decide to delete the same
+        nodes, we never under-provision. Just needs a total ordering
+        over nodes, such as: building first, then order by age.
     * @jimbaker noted that we probably want bounds to be flexible:
       * Provisioning 2000 machines 7 at a time is not sensible
 

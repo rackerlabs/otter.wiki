@@ -18,7 +18,7 @@ Points:
      1. Implement ~converge()~
      2. In-memory ~IConverger~
      3. Run inside API node
-  2. Connect with queue (future)
+  2. Connect converger with queue (future)
   3. Observer (future)
      1. Implement
      2. Hook up to queue

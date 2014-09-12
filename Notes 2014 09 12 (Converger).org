@@ -1,5 +1,7 @@
 * Basic components
 
+High level components:
+
   * REST API :: Takes REST API calls; tells converger
   * Observer :: Takes events (e.g. AtomHopper); tells converger
   * Converger :: Takes a desired capacity, then makes it so
@@ -8,9 +10,22 @@ In the future, there will also be:
 
   * Decisioner :: Figures out what the desired capacity is
 
+Detailed components:
+
 Points:
 
-  * I still like "planner" better than "decisioner" --lvh
+  * The converger itself doesn't contain a loop, but there's a
+    semantic loop in the behavior of the converger as part of the
+    entire system. Converger does an iteration, event triggers
+  * The observer just gives us edge triggering. Its only job is to
+    figure out which group some event pertains to, then firing off an
+    event. In that sense, it is really a /map + filter/: it consumes
+    the fire hose of AtomHopper events, finds the ones that are
+    interesting, and re-formats them.
+  * The observer /might/ at some point also use all the information it
+    receives to keep our Nova caches warm, but that is not something
+    we have to do right now.
+  * I still like "planner" better than "decisioner" (@lvh)
 
 * Battle plan
 
@@ -18,7 +33,7 @@ Points:
      1. Implement ~converge()~
      2. In-memory ~IConverger~
      3. Run inside API node
-  2. Connect converger with queue (future)
+  2. Connect with queue (future)
   3. Observer (future)
      1. Implement
      2. Hook up to queue
@@ -69,15 +84,22 @@ little better:
 
 Some generic points that were made:
 
+  * In distributed systems failures are common, many failures are
+    /partial/ failures. We're in the unusual situation that we have
+    not just an idempotent operation, but a /self-correcting/ loop
+    that's always going to converge towards the ideal like a dampened
+    sine. So, in general, I have a preference for continuing in the
+    face of (partial) failure and simply correcting it automatically.
+    (@lvh)
   * Tricks are cool, but we don't actually know which ones we'll need
     (for example: there was some doubt if we need to debounce
     convergence scheduling). Conclusion: build converger, throw it
     into staging, see how it behaves. Fix problems only once we have
-    proof they exist. -- lvh
+    proof they exist. (@lvh)
   * We need to make sure that the demands we're making from our
     queue (currently probably Kafka) are actually things that it
     provides and is good at.
   * No matter what we pick, Nova/CLB is never going to start acting
     like a CP system. This is purely an internal implementation
     detail, and does not affect how the converger behaves as a
-    world-correcting loop. --lvh
+    world-correcting loop. (@lvh)

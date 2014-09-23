@@ -59,9 +59,11 @@ The desired load balancer state for server X means a set of up to 5 load balance
 
 #### Where does the desired load balancer state come from?
 
-This depends on whether we want to support only rolling updates (in the AWS/heat sense of the word), if we wanted to also support non-rolling updates to maintain compatibility with the current behavior.
+This depends on whether we want to support only rolling updates (in the AWS/heat sense - replacing all servers that do not conform to the current configuration), or if we wanted to also support non-rolling updates to maintain compatibility with the current behavior.
 
-Currently, if the launch config is updated, only new servers launched after the change will be consistent with the new launch config.  We do not delete the old ones unless there is a scale down event.  There is no automatic replacement of old servers.  
+##### Current behavior
+
+If the launch config is updated, only new servers launched after the change will be consistent with the new launch config.  We do not delete the old ones unless there is a scale down event.  There is no automatic replacement of old servers.  
 
 We want to make sure that each server consistently reflects some full launch config though.  For example, if we have launch config A:
 

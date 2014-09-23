@@ -35,15 +35,19 @@ Note that the CLB service will give 422 for some number seconds after an update.
 
 Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add call and/or a single delete call to each load balancer.  For instance, instead of separate requests each for:
 
+```
 - Add server 1's IP to load balancer 1
 - Add server 2's IP to load balancer 1
 - Delete server 1's IP from load balancer 3
 - Delete server 3's IP from load balancer 3
+```
 
 We can do the following 2 requests:
 
+```
 - Add server 1 and server 2's IPs to load balancer 1
 - Delete server 1 and server 3's IPs from load balancer 3
+```
 
 ### Desired load balancer state of a server
 The desired load balancer state for server X means a set of up to 5 load balancer configurations, each configuration containing:

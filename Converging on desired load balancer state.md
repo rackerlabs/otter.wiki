@@ -8,6 +8,10 @@ As such, the parameter `load_balancers_with_cheese` contains a list of node deta
 2. that all the servers are on the right load balancers already (converge on the desired load balancer state)
 3. deleted servers have been removed from the relevant load balancers
 
+(2) and (3) will be covered in the [Converging on desired load balancer state] section.
+
+First, some terminology... 
+
 ## Desired load balancer state of a server
 The desired load balancer state for server X means a set of up to 5 load balancer configurations, each configuration containing:
 
@@ -68,7 +72,7 @@ We can do the following 2 requests:
 - Delete server 1 and server 3's IPs from load balancer 3
 ```
 
-## Deleted servers
+#### Deleted servers
 
 Similarly to the 'is the desired load balancer state exclusive' question:
 

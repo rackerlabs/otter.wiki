@@ -80,12 +80,12 @@ This is currently implemented by propagating the launch config in memory all the
 (More on why customers may want this later)
 
 ##### Rolling update case
-The desired load balancer state is always specified by the current launch config.
+The desired load balancer state is always specified by the current launch config.  For any particular server:
 
-- if it is an old server, and out of date:
+1. If it is an old server, and out of date:
     - we create a new server that should be added to the new set of load balancers
     - we delete the old server (if it is already active, then we delete it later, after the new server is up)
-- if the server configuration matches the current launch config's server args, we make sure it has been added to the current launch config's load balancers and removed from all other load balancers
+2. If the server configuration matches the current launch config's server args, we make sure it has been added to the current launch config's load balancers and removed from all other load balancers
 
 ##### Non-rolling update case
 

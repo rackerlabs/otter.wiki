@@ -21,16 +21,29 @@ We need to know:
 This is so that converge can check that:
 
 1. the load balancers specified in the launch config indeed still exist (if not, the group should be put into an error state since we cannot scale up again)
-2. that all the servers are on the right load balancers already in a single load balancers call.
+2. that all the servers are on the right load balancers already
 3. deleted servers have been removed from the relevant load balancers
 
 ## Scale up/converge on correct state for existing servers
 
 The flow for load balancers work (2, from above) is:
 
-- converge builds a mapping of which servers are on which load balancers (and what the node ids are) based on each server's IP
-- given this mapping and each server's desired load balancer state (more on this later), build a series of `IStep`s
-- note that given that the load balancers will give 422 for some seconds after an update, rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add call and/or a single delete call to each load balancer
+- converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what it's port is, etc.)
+- given these mappings and each server's desired load balancer state (more on this later), build a series of load balancer `IStep`s to converge on, for each server
+
+Note that the CLB service will give 422 for some number seconds after an update.  This makes updating many nodes on a single load balancer tedious and slow.
+
+Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add call and/or a single delete call to each load balancer.  For instance, instead of separate requests each for:
+
+- Add server 1's IP to load balancer 1
+- Add server 2's IP to load balancer 1
+- Delete server 1's IP from load balancer 3
+- Delete server 3's IP from load balancer 3
+
+We can do the following 2 requests:
+
+- Add server 1 and server 2's IPs to load balancer 1
+- Delete server 1 and server 3's IPs from load balancer 3
 
 ### Desired load balancer state of a server
 The desired load balancer state for server X means a set of up to 5 load balancer configurations, each configuration containing:

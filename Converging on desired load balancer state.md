@@ -1,6 +1,8 @@
-In the `converge` function, the parameter `load_balancers_with_cheese` is probably just all the load balancers for the tenant.  It could just be an optimized list, though, if there are load balancers we know don't matter.  The point is for `converge` to take a complete state of the world.
+The `converge` function takes as inputs the state of the world from Nova and Load balancers.  This is enough information to let the converge function know if any servers need converging (fixing their names, metadata, or what load balancers they belong to), any servers need deleting, or any servers need creating.
 
-This is so that converge can check that:
+As such, the parameter `load_balancers_with_cheese` contains a list of node details for each load balancer that is relevant to the scaling group being converged.  This could be all the servers for a tenant, or it could just be an optimized list if there are load balancers we know don't matter (just as `servers_with_cheese` could be a list of all servers for the tenant, or just all servers belonging to a particular scaling group).
+
+`converge` cares about all the load balancers so it can check that:
 
 1. the load balancers specified in the launch config indeed still exist (if not, the group should be put into an error state since we cannot scale up again)
 2. that all the servers are on the right load balancers already (converge on the desired load balancer state)
@@ -41,9 +43,9 @@ No matter whether the server is outdated or consistent with the current launch c
 
 We ensure that each server is indeed attached to all the configured load balancers in its desired load balancer state.
 
-## Scale up/converge on correct state for existing servers
+## Converging on the desired load balancer state
 
-The flow for load balancers work (2, from above) is:
+The steps for converging for load balancers, given the state of the world, is:
 
 - converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what it's port is, etc.)
 - given these mappings and each server's desired load balancer state (more on this later), build a series of load balancer `IStep`s to converge on, for each server

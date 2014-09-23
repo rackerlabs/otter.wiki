@@ -8,7 +8,7 @@ As such, the parameter `load_balancers_with_cheese` contains a list of node deta
 2. that all the servers are on the right load balancers already (converge on the desired load balancer state)
 3. deleted servers have been removed from the relevant load balancers
 
-(2) and (3) will be covered in the [Converging on desired load balancer state] section].
+"Converging on the desired load balancer state" means ensuring (2) and (3).
 
 First, some terminology... 
 

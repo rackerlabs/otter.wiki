@@ -1,6 +1,4 @@
-# Converge, w.r.t. the desired load balancer state
-
-`load_balancers_with_cheese` is probably just all the load balancers for the tenant, or just an optimized list if there are load balancers we know don't matter.  The point is for `converge` to take a complete state of the world.
+In the `converge` function, the parameter `load_balancers_with_cheese` is probably just all the load balancers for the tenant.  It could just be an optimized list, though, if there are load balancers we know don't matter.  The point is for `converge` to take a complete state of the world.
 
 This is so that converge can check that:
 

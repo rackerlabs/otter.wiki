@@ -57,7 +57,7 @@ The steps for converging for load balancers, given the state of the world, is:
 
 Note that the CLB service will give 422 for some number seconds after an update.  This makes updating many nodes on a single load balancer tedious and slow.
 
-Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add and/or delete call to each load balancer.  For instance, instead of separate requests each for:
+Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add and/or delete call to each load balancer ([see this previous discussion](https://github.com/rackerlabs/otter/pull/699#discussion_r17501465)).  For instance, instead of separate requests each for:
 
 ```
 - Add server 1's IP to load balancer 1

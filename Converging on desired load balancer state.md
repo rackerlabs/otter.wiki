@@ -1,11 +1,11 @@
-The `converge` function takes as inputs the state of the world from Nova and Load balancers.  This is enough information to let the converge function know if any servers need converging (fixing their names, metadata, or what load balancers they belong to), any servers need deleting, or any servers need creating.
+The `converge` function takes as inputs the state of the world from Nova and Load balancers.  This is enough information to let the converge function know if any servers need to be created, deleted, or updated (fixing their names, metadata, or what load balancers they belong to).
 
 As such, the parameter `load_balancers_with_cheese` contains a list of node details for each load balancer that is relevant to the scaling group being converged.  This could be all the load balancers for a tenant, or it could just be an optimized list if there are load balancers we know don't matter (just as `servers_with_cheese` could be a list of all servers for the tenant, or just all servers belonging to a particular scaling group).
 
 `converge` cares about all the load balancers so it can check that:
 
 1. the load balancers specified in the launch config indeed still exist (if not, the group should be put into an error state since we cannot scale up again)
-2. that all the servers are on the right load balancers already (converge on the desired load balancer state)
+2. all the servers are on the right load balancers already
 3. deleted servers have been removed from the relevant load balancers
 
 "Converging on the desired load balancer state" means ensuring (2) and (3).
@@ -17,7 +17,7 @@ The desired load balancer state for server X means a set of up to 5 load balance
 
 - the ID of the load balancer X's servicenet IP address should be added to
 - which port on X should be attached
-- what weight it should be added
+- what weight it should be added with
 - whether the server should be moved to draining before being removed from the load balancer, and if so, the maximum amount of time autoscale should wait before forcibly removing it from the load balancer
 
 ### Is the desired load balancer state exclusive?
@@ -38,9 +38,10 @@ The desired load balancer state is always specified by the current launch config
     - we delete the old server (if it is already active, then we delete it later, after the new server is up)
 2. If the server configuration matches the current launch config's server args, we make sure it has been added to the current launch config's load balancers and removed from all other load balancers
 
+
 #### Non-rolling update case
 
-No matter whether the server is outdated or consistent with the current launch config, we look the desired loadbalancer state on a server by server basis:
+No matter whether the server is outdated or consistent with the current launch config, we look at the desired loadbalancer state on a server by server basis:
 
 - we can get this by storing the desired loadbalancer info in the metadata, and counting that as our source of truth for each server
 - we can version launch configs, and store the launch config version as part of the metadata (this would require us to pass all launch configs that may still be relevant to the converge function, though, and for us to keep track of launch config relevancy).
@@ -51,12 +52,12 @@ We ensure that each server is indeed attached to all the configured load balance
 
 The steps for converging for load balancers, given the state of the world, is:
 
-- converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what it's port is, etc.)
+- converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what its port is, etc.)
 - given these mappings and each server's desired load balancer state (more on this later), build a series of load balancer `IStep`s to converge on, for each server
 
 Note that the CLB service will give 422 for some number seconds after an update.  This makes updating many nodes on a single load balancer tedious and slow.
 
-Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add call and/or a single delete call to each load balancer.  For instance, instead of separate requests each for:
+Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add and/or delete call to each load balancer.  For instance, instead of separate requests each for:
 
 ```
 - Add server 1's IP to load balancer 1

@@ -13,12 +13,12 @@ As such, the parameter `load_balancers_with_cheese` contains a list of node deta
 First, some terminology... 
 
 ## Desired load balancer state of a server
-The desired load balancer state for server X means a set of up to 5 load balancer configurations, each configuration containing:
+The desired load balancer state for server `X` means a set of up to 5 load balancer configurations, each configuration containing:
 
-- the ID of the load balancer X's servicenet IP address should be added to
-- which port on X should be attached
-- what weight it should be added with
-- whether the server should be moved to draining before being removed from the load balancer, and if so, the maximum amount of time autoscale should wait before forcibly removing it from the load balancer
+- the ID of the load balancer `X` should be added to (note that it `X`'s ServiceNet IP is added to the load balancer - the LB service does not know about servers as such)
+- which port on `X` should be attached
+- what weight `X` should be added as
+- whether `X` should be moved to draining before being removed from the load balancer, and if so, the maximum amount of time autoscale should wait before forcibly removing it from the load balancer
 
 ### Is the desired load balancer state exclusive?
 

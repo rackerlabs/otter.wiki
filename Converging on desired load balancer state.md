@@ -96,6 +96,8 @@ The argument for removing the deleted server from all load balancers is that the
 
 @manishtomar brought up a good point in that we have to remove the IP from the load balancers in a timely manner after the server is deleted, else the IP may be reused (possibly after 4 hours or so) and there is a remote possibility that some other server with that same IP is now attached to another load balancer.
 
+> That is indeed a good point. Maybe the idea that otter is either entirely responsible for some machines and their LBs or not at all could help here, as well. I.e. if we assume that the converger knows the total desired state of the world (all LBs it manages, all machines that should be attached to those LBs), it should also be able to remove stale IPs. Since convergence happens Often(TM), we could leverage that to fix it even if CLB doesn't always listen to our request, or a worker fails, or something like that. --lvh
+
 ## Non-rolling updates
 
 This section is a description of the current behavior of autoscale in how it preserves old/out-of-date servers.

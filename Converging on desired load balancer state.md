@@ -26,6 +26,8 @@ The desired LB state, as defined above, specifies which load balancers the serve
 
 Should the server be removed from all load balancers the tenant has that are not in the desired LB list?
 
+> I'm not sure, but it doesn't sound unreasonable. I'm generally convinced that either otter or the user is responsible for the box, but not both. This drastically reduces the valid state space. --lvh
+
 ### Where does the desired load balancer state come from?
 
 This depends on whether we want to support only rolling updates (in the AWS/heat sense - replacing all servers that do not conform to the current configuration), or if we wanted to also support non-rolling updates to maintain compatibility with the current behavior (more on this further down).
@@ -41,9 +43,9 @@ The desired load balancer state is always specified by the current launch config
 
 #### Non-rolling update case
 
-No matter whether the server is outdated or consistent with the current launch config, we look at the desired loadbalancer state on a server by server basis:
+No matter whether the server is outdated or consistent with the current launch config, we look at the desired load balancer state on a server by server basis:
 
-- we can get this by storing the desired loadbalancer info in the metadata, and counting that as our source of truth for each server
+- we can get this by storing the desired load balancer info in the metadata, and counting that as our source of truth for each server
 - we can version launch configs, and correlate a server with the launch config version that generated it.  The stored launch config is then the source of truth for reach server. This would require us to pass all launch configs that may still be relevant to the converge function, though, and for us to keep track of launch config relevancy.
 
 We ensure that each server is indeed attached to all the configured load balancers in its desired load balancer state.

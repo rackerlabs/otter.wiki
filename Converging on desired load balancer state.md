@@ -81,7 +81,7 @@ We can do the following 2 requests:
 - Delete server 1 and server 3's IPs from load balancer 3
 ```
 
-> Sounds great :-) Wouldn't we be able to do that as an "optimizing compiler" step that takes the ISteps and turns them into these more intelligent requests? I guess that does imply a function `to_request`, and not just a method `IStep.as_request`, but that doesn't sound like a problem :-) That way we can write the stupid version now and the smart version later.
+> Sounds great :-) Wouldn't we be able to do that as an "optimizing compiler" step that takes the ISteps and turns them into these more intelligent requests? I guess that does imply a function `to_request`, and not just a method `IStep.as_request`, but that doesn't sound like a problem :-) That way we can write the stupid version now and the smart version later. --lvh
 
 #### Deleted servers
 

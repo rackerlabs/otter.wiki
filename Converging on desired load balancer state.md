@@ -129,3 +129,27 @@ The current behavior may have been a misfeature, but it's possible that there ar
 - For the third deploy, specify launch config 3, scale down by 5 servers (thus deleting those created by the first deploy) and then scale up by 5 servers.
 
 Before changing to rolling updates only, we'd like to see if there are any users utilizing the system in this way.
+
+# Behavior when switching both load balancers and launch configuration at the same time
+
+At t=0, a scaling group has capacity 5, load balancers `{A, B}` and launch configuration `v1`.
+At t=1, the user configures new load balancers `{C, D}` and launch configuration `v2`.
+
+There are two possible approaches:
+
+- "Evict": the machines are deleted and removed from `{A, B}`. 5 `v2` machines are provisioned. Once they are up, they are attached to load balancers `{C,D}`.
+- "Transplant": the machines are moved from `{A,B}` to `{C,D}`. A rolling upgrade is performed to change the `v1` machines to `v2`.
+
+This question only arises when changing both launch configuration and load balancers *at the same time*.
+
+The downside of "evict" behavior is that there's a (longer) gap where there are no machines to answer requests.
+
+The downside of "transplant" behavior is that you get a transient state that the user didn't ask for, i.e. a `v1` machine on the new load balancers. (This state is transient because the converger would still be performing a rolling update.)
+
+The user can get "transplant" behavior if the default is "evict". The user first switches the load balancers from `{A, B}` to `{C, D}`. The converger moves the servers. Once the servers are moved, the user switches the launch configuration. The converger performs a rolling update from `v1` to `v2`.
+
+The user can get "evict" behavior if the default is "transplant". The user first sets the desired capacity to 0, waits until all of the machines are gone, and then changes both launch configuration and load balancers at the same time.
+
+Neither of these options is great UX, particularly because they involve waiting until something reasonably internal has happened; but we can fix that with an API call if need be. The only question is what the *default* behavior should be.
+
+> I have a personal preference for "transplant", but it's a wishy-washy gut feeling prefence, not a hard technical argument backed preference. I think it would be easier to implement because I think it eliminates an edge case. When you're doing "transplant", you always move machines to the current load balancer. When you're doing "evict", you change that behavior depending on whether or not this is a new launch configuration. --lvh

@@ -57,6 +57,8 @@ The steps for converging for load balancers, given the state of the world, is:
 - converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what its port is, etc.)
 - given these mappings and each server's desired load balancer state (more on this later), build a series of load balancer `IStep`s to converge on, for each server
 
+> So, the mapping looks somewhat like: `{server_id: {load_balancer_ids: {"port": port, "how_added": "???"}}}`? --lvh
+
 Note that the CLB service will give 422 for some number seconds after an update.  This makes updating many nodes on a single load balancer tedious and slow.
 
 Rather than build a single `IStep` for each node change, converge can group all the adds and deletes for a particular load balancer and then issue a single add and/or delete call to each load balancer ([see this previous discussion](https://github.com/rackerlabs/otter/pull/699#discussion_r17501465)).  For instance, instead of separate requests each for:
@@ -74,6 +76,8 @@ We can do the following 2 requests:
 - Add server 1 and server 2's IPs to load balancer 1
 - Delete server 1 and server 3's IPs from load balancer 3
 ```
+
+> Sounds great :-) Wouldn't we be able to do that as an "optimizing compiler" step that takes the ISteps and turns them into these more intelligent requests? I guess that does imply a function `to_request`, and not just a method `IStep.as_request`, but that doesn't sound like a problem :-) That way we can write the stupid version now and the smart version later.
 
 #### Deleted servers
 

@@ -57,7 +57,11 @@ The steps for converging for load balancers, given the state of the world, is:
 - converge builds, for each server, a mapping of the IDs of the load balancers it is currently on, to the node details (how that server was added to the load balancer, what its port is, etc.)
 - given these mappings and each server's desired load balancer state (more on this later), build a series of load balancer `IStep`s to converge on, for each server
 
-> So, the mapping looks somewhat like: `{server_id: {load_balancer_ids: {"port": port, "how_added": "???"}}}`? --lvh
+> To clarify, the mapping looks somewhat like this?
+> ```python
+> {$server_id: {$load_balancer_ids: {"port": port, "how_added": "???"}}}
+> ```
+> ? --lvh
 
 Note that the CLB service will give 422 for some number seconds after an update.  This makes updating many nodes on a single load balancer tedious and slow.
 

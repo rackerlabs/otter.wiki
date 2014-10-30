@@ -31,3 +31,21 @@ This can be compiled down to specific requests, because it contains enough infor
 This has the benefit that load balancer convergence logic becomes easier to test, and independent from specific load balancer types.
  
 So far, when discussing this, this has been called *abstract* vs *concrete*. These terms are not very precise. An instance of the "abstract" `AddServerToLoadBalancer` step describes adding a specific server to a specific load balancer, and is therefore exactly as concrete as a `AddServerToCLB` step. The only difference is whether or not different LB types get different step types. Because of this, "narrow" and "wide", or "generic" and "specific" steps would be better terms. (I like "generic".)
+
+# Compilation to efficient requests
+
+In order to make fewer, more efficient requests, we want to compile many steps (regardless of whether they're generic or specific) to fewer, more specific ones. For example, any amount of `AddServerToLoadBalancer` steps for any amount of RCv3 load balancers can be reduced to a single request.
+
+Because `IStep` has an `as_request` API, a step must map directly to a request. Since we want specific, optimized requests, this either means that we need specific, optimized steps, or that we write an optimization step for requests. I don't think anyone will disagree that writing an optimizer for steps is a lot better than writing an optimizer for requests, because it is a higher level form, and more clearly captures intent.
+
+## `as_request` for optimizable steps
+
+One remaining question is whether or not it is okay for a generic step to produce an unoptimized (but optimizable) request. For example, you could argue that an `AddServerToLoadBalancer` step for an RCv3 load balancer should never be allowed to produce a request: in the worst case, the bulk API is exactly as efficient. In every other case, it is much more efficient.
+
+One alternative is to allow it to produce such a request, and maybe log it as a warning. The issue with not allowing it to produce a request (or logging it is a warning) is that it duplicates the logic of whether or not a step is optimizable.
+
+Another alternative is to make steps that are actually "abstract" and "concrete", but in the sense that abstract steps can not be turned into requests directly and concrete ones can. In this scenario, abstract steps *always* refuse to be turned into a request. It is the optimizer's job to turn them into concrete steps. (At that point, "optimizer" should probably be replaced with "compiler": it is no longer about efficiency, but correctness.)
+
+Votes:
+
+- lvh: Generic steps by default. `as_request` should probably always work for generic steps, but could raise warnings/errors for things it knows are unoptimized (don't care deeply; preference for warning, but producing a request anyway). Create specific steps only when necessary for optimization (e.g. RCv3 bulk APIs). Yes, this means that for unoptimized APIs, the "generic" step produces the request directly. I don't care very strongly if you make intermediate steps for that as well. Just doesn't seem particularly useful.

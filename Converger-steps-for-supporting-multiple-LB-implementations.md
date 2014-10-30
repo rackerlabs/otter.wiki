@@ -24,6 +24,8 @@ One suggested way to fix this is to have a generic `AddToLoadBalancer` step, whi
 
 > Manish - Will storing dict causing equality issues when writing tests? 
 
+> lvh - I don't think so. `dict` eq semantics seem appropriate here. If we do need some particular eq semantics (like ignoring certain attributes), we can always write another class using `characteristic`. Any particular issue you're thinking of?
+
 This can be compiled down to specific requests, because it contains enough information for any load balancer type (e.g. server id for RCv3, but IPs for CLB; but it also has the entire LB config, so it knows which endpoint to hit).
 
 This has the benefit that load balancer convergence logic becomes easier to test, and independent from specific load balancer types.

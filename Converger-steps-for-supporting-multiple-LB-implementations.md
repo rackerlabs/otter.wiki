@@ -26,6 +26,8 @@ One suggested way to fix this is to have a generic `AddToLoadBalancer` step, whi
 
 > lvh - I don't think so. `dict` eq semantics seem appropriate here. If we do need some particular eq semantics (like ignoring certain attributes), we can always write another class using `characteristic`. Any particular issue you're thinking of?
 
+> lvh - Manish raised the issue of hashing on Slack. Some algorithms require hashing, so that doesn't work if we have dicts. Suggested solution: `pyrsistent.freeze` to make the regular Python data structures persistent (and hashable).
+
 (Minor note about naming: someone (Manish? Chris?) pointed out that "node" is CLB-speak, and "server" is more generic. Personally I don't care much is it's "server", "node", or nothing, as long as we're consistent. E.g. right now it's `RemoveFromLoadBalancer` but `AddNodesToLoadBalancer`.)
 
 This can be compiled down to specific requests, because it contains enough information for any load balancer type (e.g. server id for RCv3, but IPs for CLB; but it also has the entire LB config, so it knows which endpoint to hit).

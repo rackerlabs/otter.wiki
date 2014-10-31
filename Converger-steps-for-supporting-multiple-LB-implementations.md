@@ -40,8 +40,6 @@ So far, when discussing this, this has been called *abstract* vs *concrete*. The
 
 In order to make fewer, more efficient requests, we want to compile many steps (regardless of whether they're generic or specific) to fewer, more specific ones. For example, any amount of `AddServerToLoadBalancer` steps for any amount of RCv3 load balancers can be reduced to a single request.
 
-> Manish - the same optimization can be done with CLB also. Bulk add and delete
-
 Because `IStep` has an `as_request` API, a step must map directly to a request. Since we want specific, optimized requests, this either means that we need specific, optimized steps, or that we write an optimization step for requests. I don't think anyone will disagree that writing an optimizer for steps is a lot better than writing an optimizer for requests, because it is a higher level form, and more clearly captures intent.
 
 ## `as_request` for optimizable steps

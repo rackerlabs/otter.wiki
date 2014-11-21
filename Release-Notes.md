@@ -1,8 +1,6 @@
 Put news of new features here!
 
 
-# 2014-11-17
+# 2014-11-23
 
-- cool change
-- cool change 2
-- cool change 3
+- Added support for RackConnect v3 load balancer pools.

@@ -1,2 +1,3 @@
 * [[Home|Home]]
-* [[Meeting notes|Meeting notes]]
+* [[Design documents|Design documents]]
+* [[Release notes|Release notes]]

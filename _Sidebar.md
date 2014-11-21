@@ -1,2 +1,2 @@
-* [Home|Home]
-* [Meeting notes|Meeting notes]
+* [[Home|Home]]
+* [[Meeting notes|Meeting notes]]

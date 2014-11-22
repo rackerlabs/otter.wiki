@@ -1,11 +1,3 @@
-#+Title: RCv3 recap
-#+Author: lvh
-#+Email: _@lvh.io
-
-#+OPTIONS: toc:nil reveal_rolling_links:nil num:nil reveal_history:true
-#+REVEAL_TRANS: linear
-#+REVEAL_THEME: lvh
-
 * How did we get there?
 
 ** RackConnect v3

@@ -1,0 +1,7 @@
+With an upcoming release of Otter, we will be changing the behavior of the auto-scaling logic to make it more reliable in the face of errors, using a behavior we call "convergence".
+
+When convergence is fully implemented, any time Otter decides to spin up or destroy servers, it will try to converge to the desired state, instead of simply adding or removing some number of servers from the current set based on whatever exists at the time. There are a number of cases where this will have a different effect:
+
+- if a server fails to start in the first place due to either a configuration error or an error in the upstream cloud servers service, Otter will not "forget" about the server like it does now -- Otter will continually try to converge to the desired number of servers until there are that number of ACTIVE servers.
+- if a server is deleted "out of band", or without Otter's knowledge, then the next time Otter tries to change the number of servers, it will compensate for that deletion. e.g., if a group had 5 servers, and one of them was deleted by the user without Otter's knowledge, and then a policy is executed that adds 5 servers, Otter will create 6 servers to meet the desired number of 10 servers.
+- if a server goes into an ERROR state after it has already been successfully started, then just as for a deleted server, Otter will recreate that server to compensate for its loss upon the next policy execution.

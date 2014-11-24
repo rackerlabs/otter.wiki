@@ -2,7 +2,7 @@
 
 With an upcoming release of Otter, we will be changing the behavior of the auto-scaling logic to make it more reliable in the face of errors, using a behavior we call "convergence".
 
-When convergence is fully implemented, any time Otter decides to spin up or destroy servers, it will try to converge to the desired state, instead of simply adding or removing some number of servers from the current set based on whatever exists at the time. Otter will continue to try to converge to the desired number of servers until it's met. Any time a policy is executed, convergence will start.
+When convergence is fully implemented, any time Otter decides to spin up or destroy servers, it will try to converge to the desired state, instead of simply adding or removing some number of servers from the current set based on whatever exists at the time. Any time a policy is executed, convergence will start, and it will continue until the desired number of servers are in the ACTIVE state.
 
 There are a number of cases where this will have a different effect:
 

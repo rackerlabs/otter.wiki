@@ -23,3 +23,4 @@ For example, if a user has 10 servers with an "old" launch configuration, then t
 - manually execute a policy that makes no change (adds 0 servers), and Otter will replace that deleted server with a new one, using the new launch configuration
 - continue deleting servers and executing the policy until they're all replaced.
 
+Any automatic policy executions that happen during this procedure should not negatively interfere with the process, and will use the new launch configuration to create new servers.

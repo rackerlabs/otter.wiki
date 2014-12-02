@@ -1,3 +1,5 @@
+*Disclaimer: this is a rough draft of a bunch of ideas, and not something anyone has actually committed to*
+
 * Introduction
 
 Goal: create a clear plan forward for implementing convergence.

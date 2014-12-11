@@ -1,6 +1,6 @@
 # Convergence
 
-With an upcoming release of Otter, we will be changing otter's behavior to something we call "convergence". This means otter will try to continuously converge to the desired state, instead of manipulating servers once based on whatever exists at the time. When this convergence process starts, it will continue until the desired number of servers are in the `ACTIVE` state.
+With an upcoming release of Otter, we will be changing otter's behavior to something we call "convergence". This means otter will try to continuously converge to the desired state of the scaling group, instead of manipulating servers only once. When this convergence process starts, it will continue until the desired number of servers are in the `ACTIVE` state.
 
 The convergence process is currently started when executing a policy. In the future, we will also automatically start the convergence process for you when otter receives internal event notifications about your servers.
 

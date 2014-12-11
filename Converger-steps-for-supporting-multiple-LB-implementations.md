@@ -28,13 +28,15 @@ One suggested way to fix this is to have a generic `AddToLoadBalancer` step, whi
 
 > lvh - Manish raised the issue of hashing on Slack. Some algorithms require hashing, so that doesn't work if we have dicts. Suggested solution: `pyrsistent.freeze` to make the regular Python data structures persistent (and hashable).
 
-(Minor note about naming: someone (Manish? Chris?) pointed out that "node" is CLB-speak, and "server" is more generic. Personally I don't care much is it's "server", "node", or nothing, as long as we're consistent. E.g. right now it's `RemoveFromLoadBalancer` but `AddNodesToLoadBalancer`.)
+> lvh - Minor note about naming: someone (Manish? Chris?) pointed out that "node" is CLB-speak, and "server" is more generic. Personally I don't care much is it's "server", "node", or nothing, as long as we're consistent. E.g. right now it's `RemoveFromLoadBalancer` but `AddNodesToLoadBalancer`. FOLLOW-UP: RCv3 uses "node" too.
 
 This can be compiled down to specific requests, because it contains enough information for any load balancer type (e.g. server id for RCv3, but IPs for CLB; but it also has the entire LB config, so it knows which endpoint to hit).
 
 This has the benefit that load balancer convergence logic becomes easier to test, and independent from specific load balancer types.
  
-So far, when discussing this, this has been called *abstract* vs *concrete*. These terms are not very precise. An instance of the "abstract" `AddServerToLoadBalancer` step describes adding a specific server to a specific load balancer, and is therefore exactly as concrete as a `AddServerToCLB` step. The only difference is whether or not different LB types get different step types. Because of this, "narrow" and "wide", or "generic" and "specific" steps would be better terms. (I like "generic".)
+So far, when discussing this, this has been called *abstract* vs *concrete*. These terms are not very precise. An instance of the "abstract" `AddServerToLoadBalancer` step describes adding a specific server to a specific load balancer, and is therefore exactly as concrete as a `AddServerToCLB` step. The only difference is whether or not different LB types get different step types. Because of this, "narrow" and "wide", or "generic" and "specific" steps would be better terms.
+
+> lvh -- I like "generic" and "specific".
 
 # Compilation to efficient requests
 

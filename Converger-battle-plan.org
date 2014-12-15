@@ -18,6 +18,8 @@ their ~Step~ counterpart.
  * Introduces: ~Step~ implementations and related ~effect~ code
  * Deprecates: old side-effecty ~treq~ worker code
 
+This does not have to be done *entirely* for it to be useful. Alternatively, we can discover some of these (and have started discovering some of these) by manual inspection of the old code's test suite.
+
 | Risk             | Mitigation                                |
 |------------------+-------------------------------------------|
 | API incomplete   | One step at a time, discover as we use it |

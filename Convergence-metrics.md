@@ -11,6 +11,8 @@ Right now we focus on highly *visible* and *visual* metrics. This is great, beca
 
 # Generic properties of metrics
 
+## User error vs system error
+
 ## Per group vs aggregate
 
 The easiest way to resolve this problem is to do A/B testing.
@@ -20,6 +22,10 @@ The easiest way to resolve this problem is to do A/B testing.
 It is important that metrics that measure bad things happening measure "regret", i.e. positive values mean something bad happened, zero is ideal. This prevents aggregate errors from canceling out. For example, if we were to measure the difference between
 
 ## Delta asymmetry
+
+Under-provisioning and over-provisioning by the same amount is not equally bad. Being over capacity may cost marginally more money, but under-provisioning usually comes with service degradation.
+
+Under- or over-provisioning by one near the desired capacity is not as 
 
 # Specific metrics
 

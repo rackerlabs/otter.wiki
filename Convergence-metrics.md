@@ -11,11 +11,13 @@ Right now we focus on highly *visible* and *visual* metrics. This is great, beca
 
 # Generic properties of metrics
 
+## A/B testing
+
+The easiest way to resolve this problem is to do A/B testing.
+
 ## User error vs system error
 
 ## Per group vs aggregate
-
-The easiest way to resolve this problem is to do A/B testing.
 
 ## Regret
 

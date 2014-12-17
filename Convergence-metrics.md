@@ -11,7 +11,9 @@ Right now we focus on highly *visible* and *visual* metrics. This is great, beca
 
 # Generic properties of metrics
 
-## A/B testing
+## Independently measuring change impact
+
+Suppose we land a patch in otter that we believe will increase total system reliability. We implement the patch, and sure enough, reliability metrics improve. However, it turns out the patch actually made problems worse; we saw things improve because of some unrelated thing happening (e.g. capacity upgrades, Repose being upgraded, software upgrades in systems we depend on...)
 
 The easiest way to resolve this problem is to do A/B testing.
 
@@ -24,7 +26,7 @@ This is generally useful, and we've already discussed adding a "user error" stat
 
 ## Per group vs aggregate, measuring regret
 
-It is important that metrics that measure bad things happening measure "regret", i.e. positive values mean something bad happened, zero is ideal. This prevents aggregate errors from canceling out. For example, if we were to measure the difference between
+It is important that metrics that measure bad things happening measure "regret", i.e. positive values mean something bad happened, zero is ideal. This prevents aggregate errors from canceling out. For example, if we were to measure the difference between desired capacity and actual capacity, and we overprovision by 10 on one group but underprovision by 5 on two other groups, the "total" is zero, even though we actually performed poorly.
 
 ## Delta asymmetry
 
@@ -42,6 +44,12 @@ A simple function that does this is (and measures regret, not delta) is `x ** 2 
 
 TODO: this thing needs a good name.
 
-This metric has upsides and downsides. It is a high-level aggregate metric, which is good because it measures how much we failed to do what was asked, but is bad because it doesn't
+This is the "area between the curves" metric, where "the curves" are the desired and actual capacity:
+
+![areabetwixtcurves](https://cloud.githubusercontent.com/assets/97816/5479136/3fd8c51c-85ef-11e4-9be8-1c5fee5d2dad.png)
+
+Both desired and actual are piecewise step functions, so integrating them is normally trivial. However, keep in mind the above points about a) regret (regular integration of the difference will make the errors cancel out) and b) asymmetry.
+
+This metric has upsides and downsides. It is a high-level aggregate metric, which is good because it measures how much the entire failed to do what was asked, but is bad because it doesn't really measure any particular property.
 
 ## Time to convergence

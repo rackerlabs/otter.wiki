@@ -53,3 +53,11 @@ Both desired and actual are piecewise step functions, so integrating them is nor
 This metric has upsides and downsides. It is a high-level aggregate metric, which is good because it measures how much the entire failed to do what was asked, but is bad because it doesn't really measure any particular property.
 
 ## Time to convergence
+
+Several useful things we can measure here:
+
+- Time to complete the components of a single convergence cycle (gathering, planning, executing)
+- Time to complete a single convergence cycle (gather -> plan -> execute)
+- Time for convergence to acquiesce 
+
+These things aren't scale-invariant: we will most likely need to normalize for number of servers.

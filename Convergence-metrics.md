@@ -61,3 +61,8 @@ Several useful things we can measure here:
 - Time for convergence to acquiesce 
 
 These things aren't scale-invariant: we will most likely need to normalize for number of servers.
+
+## Server build time, normalized per image size
+
+Right now, our timeouts are a very heavy-handed fixed timeout. In the future, it may be useful to make that a bit smarter: the same timeout that's reasonable for a huge image is probably not reasonable for a very common base image that should be hot in all the caches. When we do, it'd be great to have data to support that.
+

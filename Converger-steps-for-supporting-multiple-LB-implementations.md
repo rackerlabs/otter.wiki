@@ -18,6 +18,8 @@ Currently ISteps are fairly specific. E.g. the step for adding or removing from 
 1. New LB implementations will require implementing a bunch of steps. (not too bad)
 2. This makes testing convergence functions (like load balancer convergence) more difficult, because you have to test it for every kind of load balancer.
 
+The function that plans adding/removing load balancer/server links shouldn't have to know know about the specific kind of load balancer (or, hypothetically, if Nova wasn't the only server API, the specific kind of server). It doesn’t matter if it’s RCv3 or CLB or Neutron or whatever: its inputs should be the LB connections that exist now, and its output should be links that should be made/severed.
+
 # Suggested fix: generic steps
 
 One suggested way to fix this is to have a generic `AddToLoadBalancer` step, which takes a load balancer configuration, a server info dictionary as returned by Nova, and a specific configuration dict (for stuff like draining).

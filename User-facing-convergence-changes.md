@@ -1,4 +1,5 @@
-# Convergence
+For a slightly more formal specification of Otter's behavior under convergence, see [[Convergence Specification]].
+
 
 With an upcoming release of Otter, we will be changing otter's behavior to something we call "convergence". This means otter will try to continuously converge to the desired state of the scaling group, instead of manipulating servers only once. When this convergence process starts, it will continue until the desired number of servers are in the `ACTIVE` state.
 

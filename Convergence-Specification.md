@@ -29,5 +29,29 @@ Therefore, during a scale down, it should always preferentially delete:
 
 If a launch configuration changes, and the user wishes to use autoscale to execute a "rolling update", they can simply scale up to their desired capacity and start deleting any servers with an undesirable configuration.  They may execute this as a scale-up/scale down via Otter's API or simply delete servers directly from Compute.
 
+## Out-of-band misconfigurations
+
+If a server is in an out-of-date configuration, and an out-of-band change is made with the server's load balancer configuration, Otter will do its best to correct that configuration *without* re-provisioning it entirely, and while maintaining its original load balancer configuration.
+
 # Examples
 
+```
+LBs     = {'lb1': ['server1', 'server2']}
+Servers = 'server1', 'server2'
+Desired = 2, lb=lb1
+```
+Convergence does nothing.
+
+```
+LBs     = {'lb1': ['server1', 'server2'], 'lb2': []}
+Servers = 'server1', 'server2'
+Desired = 2, lb=lb2
+```
+Convergence does nothing. server1 and server2 are left associated with lb1.
+
+```
+LBs     = {'lb1': ['server1', 'server2'], 'lb2': []}
+Servers = 'server1', 'server2'
+Desired = 3, lb=lb2
+```
+Convergence adds a server and associates it with lb2. server1 and server2 are left associated with lb1.

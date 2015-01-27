@@ -1,3 +1,5 @@
+### UPDATE: Please see [Convergence Specification](https://github.com/rackerlabs/otter/wiki/Convergence-Specification) for summary
+
 The `converge` function takes as inputs the state of the world from Nova and Load balancers.  This is enough information to let the converge function know if any servers need to be created, deleted, or updated (fixing their names, metadata, or what load balancers they belong to).
 
 As such, the parameter `load_balancers_with_cheese` contains a list of node details for each load balancer that is relevant to the scaling group being converged.  This could be all the load balancers for a tenant, or it could just be an optimized list if there are load balancers we know don't matter (just as `servers_with_cheese` could be a list of all servers for the tenant, or just all servers belonging to a particular scaling group).

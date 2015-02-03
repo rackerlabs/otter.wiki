@@ -1,0 +1,1 @@
+- "jenkins please run integration tests" - tell jenkins to run the integration tests in our CI environment.

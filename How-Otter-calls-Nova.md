@@ -3,10 +3,12 @@ Otter uses Nova to launch and delete servers. It is also does lot of `GET server
 # How otter auths?
 
 Before lauching/deleting servers/CLB nodes, otter needs to get auth token for the tenant it is launching servers. All the code lives [here](https://github.com/rackerlabs/otter/blob/master/otter/auth.py). It does this by impersonating the tenant using following procedure:
-1) Gets first admin username for the tenant using `/v1.1/mosso/tenant_id` API using its identity admin credentials
-2) Authenticates itself and gets token by sending admin identity credentials to `tokens`. It caches this token until it receives 401 on any further calls.
-3) Impersonates the user and gets user's token by calling `/RAX-AUTH/impersonation-tokens` with 3 hour expiry
-4) It caches the tenant's token for 5 mins so that any further call w.r.t this tenant uses the cached token. 
+
+1. Gets first admin username for the tenant using `/v1.1/mosso/tenant_id` API using its identity admin credentials
+2. Authenticates itself and gets token by sending admin identity credentials to `tokens`. It caches this token until it receives 401 on any further calls.
+3. Impersonates the user and gets user's token by calling `/RAX-AUTH/impersonation-tokens` with 3 hour expiry
+4. It caches the tenant's token for 5 mins so that any further call w.r.t this tenant uses the cached token. 
+
 Please note that launching servers described below is a long process and all the calls made to Nova/CLB use the same cached token got from above procedure. It is possible that the launching process can fail with 401 if the token is expired during the process. However, this shouldn't happen since each token is valid for 3 hours and the process below shouldn't *ideally* take that long. One of the cases where it can happen is if server built for 1:55 hours and went to ERROR. This was replaced with another server whose build went for > 1:05 hours where it has crossed 3 hour token limit causing 401 error.
 
 # When launching servers:

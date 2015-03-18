@@ -1,5 +1,14 @@
 Otter uses Nova to launch and delete servers. It is also does lot of `GET serverId` requests for each server it is launching. This page lists in detail how otter calls Nova. otter is written Twisted that is async framework to do IO in python. So, there is only one thread doing all the networking in non-blocking manner. All the code that does launching and deleting servers lives in https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py
 
+# How otter auths?
+
+Before lauching/deleting servers/CLB nodes, otter needs to get auth token for the tenant it is launching servers. All the code lives [here](https://github.com/rackerlabs/otter/blob/master/otter/auth.py). It does this by impersonating the tenant using following procedure:
+1) Gets first admin username for the tenant using `/v1.1/mosso/tenant_id` API using its identity admin credentials
+2) Authenticates itself and gets token by sending admin identity credentials to `tokens`. It caches this token until it receives 401 on any further calls.
+3) Impersonates the user and gets user's token by calling `/RAX-AUTH/impersonation-tokens` with 3 hour expiry
+4) It caches the tenant's token for 5 mins so that any further call w.r.t this tenant uses the cached token. 
+Please note that launching servers described below is a long process and all the calls made to Nova/CLB use the same cached token got from above procedure. It is possible that the launching process can fail with 401 if the token is expired during the process. However, this shouldn't happen since each token is valid for 3 hours and the process below shouldn't *ideally* take that long. One of the cases where it can happen is if server built for 1:55 hours and went to ERROR. This was replaced with another server whose build went for > 1:05 hours where it has crossed 3 hour token limit causing 401 error.
+
 # When launching servers:
 
 When a policy to [launch](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L661) say 50 servers is executed otter sends 2 `POST servers` requests at same time. When response from any one of those requests comes back it immediately sends 3rd `POST servers` request. And so it continues until 50 `POST servers` requests are sent. Hence, it has [concurrency limit](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L332) of [2](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L167) in one node. Please note that limit is independent of number of policies getting executed at that time. For example, if 10 policies each launching 50 servers from 10 different groups of 10 different tenants are getting executed at same time the concurrency limit of 2 still remains, i.e. 500 `POST servers` are sent with sliding window of 2 at a time. This is true for one API node and we've 3 API nodes per region. Hence, the overall concurrency limit is 6 per region.

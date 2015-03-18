@@ -6,7 +6,7 @@ When a policy to [launch](https://github.com/rackerlabs/otter/blob/master/otter/
 
 Sometimes, create server request (`POST servers`) fails with 500 but the server is created anyways. In [those cases](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L250) otter will wait for 5 seconds after error, GET that particular server it tried to create to see if got created anyways. If it didn't get created, it will try the creation cycle again for 3 times eventually giving up after that.
 
-After each successful create request, otter will call `GET ../serverID` on that server until the server becomes ACTIVE. It does [this](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L100) at 20 seconds interval and times out after 1 hour. It does not wait for all servers to be created. It starts immediately after a server create request succeeds.
+After each successful create request, otter will call `GET ../serverID` on that server until the server becomes ACTIVE. It does [this](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L100) at 20 seconds interval and times out after 2 hours. It does not wait for all servers to be created. It starts immediately after a server create request succeeds.
 
 Sometimes when building server it goes into ERROR state [at which time](https://github.com/rackerlabs/otter/blob/master/otter/worker/launch_server_v1.py#L735) otter will delete that `ERROR`ed server and create new one after 15 seconds. This continues for max of 4 times after which otter gives up and logs error. The deletion of `ERROR`ed is done using technique (delete->get cycle) described below.
 

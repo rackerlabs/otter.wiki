@@ -19,3 +19,7 @@ Design documents and meeting notes for Otter are collected here.
 # Process (development, deployment)
 
 - [[Decoupling development from deployment|Decoupling development from deployment]] (open source, attracting third-party contributors, deployment, continuous deployment)
+
+# Testing
+
+- [[Convergence Test Plan|Convergence Test Plan]]

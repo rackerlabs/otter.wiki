@@ -21,13 +21,13 @@ Since there are nearly infinite possible scenario tests, a generative testing to
 The generative testing tool currently being developed is written in Clojure and is located at <https://github.com/lvh/nordschleife>. Generative testing works by varying identified paraters to create test scenarios. Below is a list of the variable parameters that will be varied in the generated scenarios. (Note: Not all variable parameters are implemented at this time) 
 
 #### Launch Config
-- load-balancers: A list of cloud load balancers
+- load-balancers: a list of cloud load balancers
 - networks: a list of networks, always including service-net
-- server-image-ref ^(0)
-- server-flavor-ref ^(0)
-- server-disk-config ^(0)
+- server-image-ref*
+- server-flavor-ref*
+- server-disk-config*
 
-^(0): The interactions of these parameters are not fully supported in Mimic and would only be informative when run against production hardware
+*: The interactions of these parameters are not fully supported in Mimic and would only be informative when run against production hardware
 
 #### Group Config
 - cooldown

@@ -202,12 +202,12 @@ v.  401: ‘no body’
 27.  Force overshoot condition by altering config (NOTE: There are safeguards to prevent lowering MAX below actual. This might require instrumented injection or the case be deemed unneeded)
 	- Create a scaling group
 	- Scale to N servers
-	- Update launch config to max less than N
+	- Update group config to max less than N
 	- Expect excess servers to be deleted
 28. Force undershoot condition by altering config
 	- Create a scaling group with X min servers
 	- Scale up by Y servers
-	- Update launch config to min = X + Y -1
+	- Update group config to min = X + Y -1
 	- Validate expected group state
 29. Simulate accidental overshoot due to Nova 500 without an actual failure
 	- Create a scaling group

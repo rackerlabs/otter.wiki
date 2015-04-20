@@ -55,3 +55,32 @@ Servers = 'server1', 'server2'
 Desired = 3, lb=lb2
 ```
 Convergence adds a server and associates it with lb2. server1 and server2 are left associated with lb1.
+
+# Autoscaling Group ERROR status
+
+An autoscaling group will now have a status parameter that may be ERROR.  An autoscaling group goes into error when it can no longer converge to the desired state.
+
+Current possible errors that may cause Autoscale to go into error state:
+
+1.  Invalid launch config
+    - invalid Nova server args - this can happen if an image or network or ssh key or flavor is deleted after the launch config has been validated (it gets validated when the user creates the group or updates the launch config).
+        - invalid image
+        - invalid flavor
+        - invalid networks
+        - invalid ssh key
+    - invalid CLB (doesn't exist, or has been deleted)
+    - invalid RCv3 load balancer pool (doesn't exist or not active - we don't know if they can be deleted)
+
+### Servers from an old config
+
+Note that since Autoscale does not do rolling updates, if there are servers from a previous launch config on the group, attempting to converge those old servers to their desired state may also result in the group going into error.  
+
+For instance, if there is a server from `launch_config_v1` on the group, but the current launch config is `launch_config_v2`:
+
+```
+launch_config_v1: <server args>, <CLB1 config>, <CLB2 config>
+launch_config_v2: <server args>, <CLB3 config>
+group: server1_v1, server2_v2
+```
+
+The group can go into error state if one of the load balancers from `launch_config_v1` (`CLB1`) has been deleted, because Autoscale will still attempt to ensure that the old server (`server1_v1`) is on all the load balancers specified in `launch_config_v1` (`CLB1` and `CLB2`), as well as that the new server (`server2_v2`) is on all the load balancers specified in `launch_config_v2` (`CLB3`, `CLB4`)

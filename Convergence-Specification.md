@@ -83,4 +83,4 @@ launch_config_v2: <server args>, <CLB3 config>
 group: server1_v1, server2_v2
 ```
 
-The group can go into error state if one of the load balancers from `launch_config_v1` (`CLB1`) has been deleted, because Autoscale will still attempt to ensure that the old server (`server1_v1`) is on all the load balancers specified in `launch_config_v1` (`CLB1` and `CLB2`), as well as that the new server (`server2_v2`) is on all the load balancers specified in `launch_config_v2` (`CLB3`)
+The group can go into error state if one or more of the load balancers from `launch_config_v1` (one or both of [`CLB1`, `CLB2`]) has been deleted, because Autoscale will still attempt to ensure that the old server (`server1_v1`) is on all the load balancers specified in `launch_config_v1` (`CLB1` and `CLB2`), as well as that the new server (`server2_v2`) is on all the load balancers specified in `launch_config_v2` (`CLB3`)

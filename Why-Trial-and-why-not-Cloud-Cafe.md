@@ -28,5 +28,6 @@ We never could figure out a good way to run tests in parallel with CloudCafe.  A
 
 Trial supports test-level concurrency directly, out of the box.  To attain the same effect with CloudCafe, we'd have to rewrite all the tests we wanted to run in parallel into separate, distinct classes, so that there'd be no more than one or two tests per class.  That kind of defeats the value of a "test suite" as a concept.
 
+# Summary
 
 To summarize, Trial is just plain simpler.  Even having to hand-write my own libraries for Identity, Cloud Load Balancer, Autoscale, and partial support for Nova,  plus writing the test itself, I actually took less time than getting even one test successfully *running* (let alone correct) under CloudCafe.  I'm now at a point where I can write up to two tests per *day* with Trial (amortized to 1 test per day due to the need for responding to code review feedback).  With CloudCafe, I'd be lucky to get a test written in three *weeks*.

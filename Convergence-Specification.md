@@ -16,6 +16,10 @@ Servers will always be provisioned using the newest configuration.  "provisionin
 
 When servers disappear for any reason - hardware failures, Compute API failures, users manually deleting them - Otter should notice and re-provision servers to meet the capacity requirements specified by the scaling group.
 
+### Group Min/Max Expected Behavior
+
+If a policy execution would cause the number of servers over or under the group limits, the policy will only be partially executed. A 200 response code will be returned, and the scaling operation will take place up to the group limit. For example, scaling up by 5 in a group with 8 servers and a limit of 10 would result in 2 added servers. If no action is possible (i.e. the group is already at max or min) the execution will return a 403:CannotExecutePolicyError. Even if no change in desired capacity was made, the attempted execution is expected to trigger convergence to fix and existing deviations in the group not related to the failed scaling policy.
+
 ## Eventually Eventual Consistency
 
 Otter should not delete servers from an old launch configuration without being explicitly told to.  Its goal is to arrive at the desired capacity as quickly as possible, and provisioning and de-provisioning servers to adjust configuration will make it take longer to get to a quiescent state with that capacity.

@@ -1,36 +1,33 @@
 # Convergence Test Plan
 
-Convergence is an Autoscale behavior described in the Convergence Design Document.  The release of this feature results in changes to the expected behavior of Autoscale relating to the way in which Autoscale tracks the expected number of servers in a scaling group and recovers from errors. This document provides a description of the test plan that will be used to ensure the quality of the Autoscale Convergence feature. 
+Convergence is an Autoscale behavior described in the Convergence Design Document.  The release of this feature results in changes to the expected behavior of Autoscale relating to the way in which Autoscale tracks the expected number of servers in a scaling group and recovers from errors. This document provides a description of the test plan that will be used to ensure the quality of the Autoscale Convergence feature.
 
 
 
 ## Functional Tests
 
-Autoscale has an existing suite of functional API tests that thoroughly exercise the Autoscale API.  The functional tests are written in Python using the OpenCafe/CloudCafe/autoscale_cloudcafe technology stack and are deployed using [autoscaling-chef]. The tests are all automated and can be run either at the command line or using Jenkins.  By default, the functional tests run against Mimic to mock back-end functionality. For further details, see the generalized Autoscale Test Plan [TBC]. 
+Autoscale has an existing suite of functional API tests that thoroughly exercise the Autoscale API.  The functional tests are written in Python using the OpenCafe/CloudCafe/autoscale_cloudcafe technology stack and are deployed using [autoscaling-chef]. The tests are all automated and can be run either at the command line or using Jenkins.  By default, the functional tests run against Mimic to mock back-end functionality. For further details, see the generalized Autoscale Test Plan [TBC].
 
 As the Convergence workflow is developed, applicable functional tests are tagged to indicate their compliance with convergence. Tests that have been verified to pass are tagged “convergence='yes'” and tests that produce errors are tagged “convergence='error'”.  Once development has been completed, most tests should have been examined.  At that time, all tests will be reviewed for applicability to convergence and any remaining tests will be categorized.
 
 ## Integration Tests
 
-The Convergence integration tests fall into two general categories: scenario tests and error injection tests. Scenario tests will execute representative workflows and verify that Autoscale produces the expected behavior. Error injection tests will use tools such as Mimic to simulate potential error conditions that Autoscale is expected to handle. The integration tests will be written using the Twisted Python testing framework, Trial. This was chosen due to the benefits of code reuse from Autoscale, which is written in Twisted, and to take advantage of the asynchronous features of Twisted. 
+The Convergence integration tests fall into two general categories: scenario tests and error injection tests. Scenario tests will execute representative workflows and verify that Autoscale produces the expected behavior. Error injection tests will use tools such as Mimic to simulate potential error conditions that Autoscale is expected to handle. The integration tests will be written using the Twisted Python testing framework, Trial. This was chosen due to the benefits of code reuse from Autoscale, which is written in Twisted, and to take advantage of the asynchronous features of Twisted.
 
-> Tests are located in:
-> - otter/otter/integration/tests
-
-Since there are nearly infinite possible scenario tests, a generative testing too will be used to produce varied scenarios. Specific scenarios identified as interesting or non-conforming upon result examination will be ported into the automated regression test suite in Trial. 
+Since there are nearly infinite possible scenario tests, a generative testing too will be used to produce varied scenarios. Specific scenarios identified as interesting or non-conforming upon result examination will be ported into the automated regression test suite in Trial.
 
 ### Generative Testing
 
-The generative testing tool currently being developed is written in Clojure and is located at <https://github.com/lvh/nordschleife>. Generative testing works by varying identified paraters to create test scenarios. Below is a list of the variable parameters that will be varied in the generated scenarios. (Note: Not all variable parameters are implemented at this time) 
+The generative testing tool currently being developed is written in Clojure and is located at <https://github.com/lvh/nordschleife>. Generative testing works by varying identified paraters to create test scenarios. Below is a list of the variable parameters that will be varied in the generated scenarios. (Note: Not all variable parameters are implemented at this time)
 
 #### Launch Config
-- load-balancers: a list of cloud load balancers
+- load-balancers: A list of cloud load balancers
 - networks: a list of networks, always including service-net
-- server-image-ref*
-- server-flavor-ref*
-- server-disk-config*
+- server-image-ref ^(0)
+- server-flavor-ref ^(0)
+- server-disk-config ^(0)
 
-*: The interactions of these parameters are not fully supported in Mimic and would only be informative when run against production hardware
+^(0): The interactions of these parameters are not fully supported in Mimic and would only be informative when run against production hardware
 
 #### Group Config
 - cooldown
@@ -58,7 +55,6 @@ Each generated scenario will be composed of a sequence of the following event op
 
 
 
-
 ## Test Cases
 
 1.  Scale Up: Given the number of permutations of this test, this will use generative testing to exercise various scaling factors, min/max constraints, policy types, and load balancers
@@ -74,36 +70,72 @@ Each generated scenario will be composed of a sequence of the following event op
 	- Create X scaling policies, some increasing and some decreasing
 	- Apply the policies in sequence (with variable amounts of time between policy executions)
 	- Validate end group state, taking into account cool-down times
-4.  Out of Band Delete (OOBD): Scale after delete below min
-	- Create a group with N minimum servers
-	- Delete N/2 servers out of band
-	- Scale up by one
-	- validate that convergence triggers and the group reaches the expected end state of N+1 servers
-5.  OOBD: Scale up after out of band delete, non constrained
-	- Create a group with min N servers
-	- Scale group to (N+ x) servers
-	- Delete one of the servers out of band
-	- Scale up by (y) servers
-	- Validate end state of (N + x + y) servers
-6.  OOBD: Scale down after out of band delete, non constrained
-	- Create a group with min N servers
-	- Scale group to (N+ x) servers
-	- Delete z of the servers out of band
-	- Scale down by (y) servers
-	- Validate end state of (N + x  - y) servers
-		- Consider the case where z == y
-7.  OOBD: Scale over max after OOB deletion
-	- Create a scaling group
-	- Scale to MAX servers
-	- Delete ‘z’ servers OOB
-	- Attempt to scale up (i.e. beyond max)
-	- Validate that group returns to max servers and does not overshoot
-8.  OOBD: Update the launch config after an OOB delete
-	- Create a group and scale to N, where N > min
-	- Delete a server out of band
-	- Update the launch config (ex. change the group MAX)
-	- Validate that updating the config triggered convergence back to N servers
-		- White-box test?
+4.  Out of Band Delete (OOBD): Scale after delete below min. This case validates that hen out of band deletions bring the number of active servers below the group min, the servers are replaced up to the group min when convergence is triggered.
+	> - Create a group with N minimum servers  
+	> - Delete N/2 servers out of band  
+	> - Trigger convergence  
+	> - Validate that convergence triggers and the group reaches the expected end state of N servers
+  - **CATC-004-a**: Without CLB   `test_reaction_to_oob_server_deletion_below_min`
+  - **CATC-004-b**: With CLB  
+`TBD`
+  	
+5.  OOBD: Scale up after out of band delete with expected total over group min. When out of band deletions bring the number of active servers below the group min, the servers are replaced in addition to adding the requested servers when a policy scales to over the group min.
+	> - Create a group with min N servers  
+	> - Scale group to (N+ x) servers  
+	> - Delete some of the servers out of band  
+	> - Scale up by (y) servers  
+	> - Validate end state of (N + x + y) servers 
+	- **CATC-005-a**: Without CLB  
+	` test_reaction_to_oob_deletion_then_scale_up`
+	- **CATC-005-b**: With CLB  
+	` TBD `
+	
+6.  OOBD: Scale down after out of band delete, non constrained. When scaling down after an out of band delete (OOBD) that is not constrained by the group max or min, the group stabilizes at a number of servers consistent with scaling from the active capacity before the OOBD. (i.e. The final result should be as if the OOBD never happened.)
+	> - Create a group with min N servers  
+	> - Set the group to a desired capacity of x servers   
+	> - Delete z of the servers out of band  
+	> - Scale down by (y) servers  
+	> - Validate end state of (x - y) 	
+	- **CATC-006-a**: Where z < y, without CLB
+	`test_scale_down_after_oobd_non_constrained_z_lessthan_y`  
+	- **CATC-006-b**: Where z > y, without CLB
+	`test_scale_down_after_oobd_non_constrained_z_greaterthan_y`   
+	- **CATC-006-c**: Where z == y, without CLB
+	`test_scale_down_after_oobd_non_constrained_z_equal_y`  
+	- **CATC-006-b**: Where z < y, with CLB  
+	`tbd` 
+	- **CATC-006-a**: Where z > y, with CLB  
+	`tdd`  
+	- **CATC-006-b**: Where z == y, with CLB  
+	`tbd` 
+	
+	
+7.  OOBD: Scale over max after OOB deletion. Validate that scaling up when already at the max returns a 403 even after an out of band delete (OOBD) has reduced the number of servers below the group max. Even though the policy cannot execute, convergence is triggered and the deleted servers are replaced.
+	> - Create a scaling group  
+	> - Scale to MAX servers  
+	> - Delete ‘z’ servers OOB  
+	> - Attempt to scale up (i.e. beyond max)  
+	> - Validate that group returns to max servers and does not overshoot  
+	- **CATC-007-a**: Attempt to scale above the group max, without CLB
+ 	`test_scale_up_after_oobd_at_group_max`  
+	- **CATC-007-b**: Attempt to scale below the group min, without CLB
+	`test_scale_down_past_group_min_after_oobd`
+	- **CATC-007-c**: Attempt to scale above the group max, with CLB  
+	`TBD`
+	- **CATC-007-d**: Attempt to scale below the group min, with CLB  
+	`TBD`
+
+	 
+8.  OOBD: Confirm that updating the group configuration triggers convergence and fixes an out of band delete  
+	> - Create a group and set to N, where N > min  
+	> - Delete a server out of band  
+	> - Update the group config (ex. change the group MAX)  
+	> - Validate that updating the config triggered convergence back to N   servers  
+	- **CATC-008-a**: without CLB  
+	`test_group_config_update_triggers_convergence`
+	- **CATC-008-b**: with CLB  
+	`TBD`
+	
 9.  Server Transitioned to Error (STE): STE from Building
 	- Validate that the expected group state is reached when servers error on build
 10. Server Timeout on build
@@ -124,33 +156,50 @@ Each generated scenario will be composed of a sequence of the following event op
 	- Update config (Ex. change MAX)
 	- Validate that errored servers are reaped and replaced
 14.  Repeat tests 4-12 with an associated CLB
-15. OOB w/CLB: (WHITEBOX) Scale over CLB max after OOBD (NOTE: There are possible 2 test cases here, one with group max > CLB max, the other with group max == CLB max)
-	- Create a scaling group
-	- Scale to 24 (CLB max -1) servers
-	- Delete ‘2’ servers OOB
-	- Attempt to scale up by 1 server (to CLB max)
-	- Validate that group attempts to return to 25 servers and does not overshoot
-		- In the GM == CLB max case, scale up by 5 to have a desired capacity over CLB max – Group should enter error state (effective duplicate of #18)
+
+
+
+15. OOB at CLB max: (WHITEBOX) Scale to CLB max after OOBD
+
+  	> - Create a scaling group
+	> - Scale to 24 (CLB max -1) servers
+	> - Delete ‘2’ servers OOB
+	> - Attempt to scale up by 1 server (to CLB max)
+	> - Validate that group attempts to return to 25 servers which will only be possible is the OOBD servers were correctly cleaned off the load balancers before being replaced.  
+	- **CATC-015-a**: Group max == CLB max  
+	`test_scaling_to_clb_max_after_oob_delete_type1`
+	- **CATC-015-b**: Group max > CLB max  
+	`test_scaling_to_clb_max_after_oob_delete_type2`
+
 16. Metadata: (WHITEBOX) Scale over group max after metadata removal
 	- Create a scaling group
 	- Scale to MAX servers
 	- Remove Autoscale metadata from ‘z’ servers
 	- Attempt to scale up (i.e. beyond max)
 	- Validate that group returns to max associated servers and does not overshoot
+	
 17. Metadata w/CLB: (WHITEBOX) Scale over group max after metadata removal, Where Group MAX < CLB max (NOTE: Autoscale does not take responsibility for incorrect behavior after metadata tampering)
-	- Create a scaling group
-	- Scale to MAX servers
-	- Remove Autoscale metadata from ‘z’ servers
-	- Attempt to scale up (i.e. beyond max)
-	- Validate that group returns to max associated servers and does not overshoot
-	- Confirm that other scaling groups on tenant are not impacted
+
+	> - Create a scaling group
+	> - Scale to MAX servers
+	> - Remove Autoscale metadata from ‘z’ servers
+	> - Attempt to scale up (i.e. beyond max)
+	> - Validate that group returns to max associated servers and does not overshoot (i.e. deleted servers do not become zombies on the group)
+	> - Confirm that other scaling groups on tenant are not impacted
+	- **CATC-017-a**: Group max == CLB max  
+	`test_scale_over_group_max_after_metadata_removal_reduced_grp_max`
+	
 18. Metadata w/CLB: (WHITEBOX) Scale over group max after metadata removal, Where Group MAX == CLB max (25)
-	- Create a scaling group
-	- Scale to MAX servers
-	- Remove Autoscale metadata from ‘z’ servers
-	- Attempt to scale up (i.e. beyond max)
-	- Validate that group attempts to return to max associated servers and does not overshoot
-		- It is expected that this group would enter an error state due to being unable to add servers to the load balancer
+
+	> - Create a scaling group
+	> - Scale to MAX servers
+	> - Remove Autoscale metadata from ‘z’ servers
+	> - Attempt to scale up (i.e. beyond max)
+	> - Validate that group attempts to return to max associated servers and does not overshoot
+	> - It is expected that this group would enter an error state due to being unable to add servers to the load balancer
+	- **CATC-018-a**: Group max == CLB max  
+	`test_scale_over_group_max_after_metadata_removal`
+	
 19.  Scale group with CLB to over 25
 	- validate that the group enters a TBD error state
 20. Scale group with CLB deleted partway
@@ -202,12 +251,12 @@ v.  401: ‘no body’
 27.  Force overshoot condition by altering config (NOTE: There are safeguards to prevent lowering MAX below actual. This might require instrumented injection or the case be deemed unneeded)
 	- Create a scaling group
 	- Scale to N servers
-	- Update group config to max less than N
+	- Update launch config to max less than N
 	- Expect excess servers to be deleted
 28. Force undershoot condition by altering config
 	- Create a scaling group with X min servers
 	- Scale up by Y servers
-	- Update group config to min = X + Y -1
+	- Update launch config to min = X + Y -1
 	- Validate expected group state
 29. Simulate accidental overshoot due to Nova 500 without an actual failure
 	- Create a scaling group
@@ -238,7 +287,7 @@ v.  401: ‘no body’
 -	Unit test
 	- Run coverage of unit tests, Coverage = TBD% (Goal 100%)
 -	API tests (CloudCafe)
-	- Coverage = TBD% (not expected to reach 100, will determine acceptable after seeing current, but at least 75%) 
+	- Coverage = TBD% (not expected to reach 100, will determine acceptable after seeing current, but at least 75%)
 -	Integration Tests (Trial)
 	- Coverage = TBD%
 

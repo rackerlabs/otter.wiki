@@ -37,6 +37,11 @@ If a launch configuration changes, and the user wishes to use autoscale to execu
 
 If a server is in an out-of-date configuration, and an out-of-band change is made with the server's load balancer configuration, Otter will do its best to correct that configuration *without* re-provisioning it entirely, and while maintaining its original load balancer configuration.
 
+## Deleting Load Balancer Nodes
+
+Otter will only delete load balancer nodes when a server that *it manages* is deleted. Put another way, users can add their own, non-Otter-managed servers to a load balancer and Otter will leave them be. Otter does this by detecting when its own managed servers are deleted and deleting their associated nodes (mapping it by IP).
+
+
 # Examples
 
 ```

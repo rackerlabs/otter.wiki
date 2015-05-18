@@ -22,7 +22,7 @@ If a policy execution would cause the number of servers over or under the group 
 
 ## Eventually Eventual Consistency
 
-Otter should not delete servers from an old launch configuration without being explicitly told to.  Its goal is to arrive at the desired capacity as quickly as possible, and provisioning and de-provisioning servers to adjust configuration will make it take longer to get to a quiescent state with that capacity.
+Otter will *not* immediately and automatically delete and reprovision old servers when a launch configuration changes.  Its goal is to arrive at the desired capacity as quickly as possible, and provisioning and de-provisioning servers to adjust configuration will make it take longer to get to a quiescent state with that capacity.
 
 However, all things being equal, Otter should prefer to move towards a more accurate and current configuration whenever it otherwise needs to make changes.
 

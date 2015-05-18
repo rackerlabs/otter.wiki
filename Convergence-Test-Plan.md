@@ -172,7 +172,8 @@ Each generated scenario will be composed of a sequence of the following event op
 	- Validate that errored servers are reaped and replaced
 
 14.  ~~Repeat tests 4-12 with an associated CLB~~
-	`Reason: This coverage is documented in each of the individual cases`
+	
+    `Reason: This coverage is documented in each of the individual cases`
 
 
 15. OOB at CLB max: (WHITEBOX) Scale to CLB max after OOBD
@@ -234,7 +235,8 @@ Each generated scenario will be composed of a sequence of the following event op
 	- ~~Scale to Y servers~~
 	- ~~Confirm that the first X servers are on CLB-A and the next Y on CLB-B~~
 	- ~~Scale down to min (0) – confirm that all servers successfully scale down~~
-	`Reason: As written, this is duplicated in cafe. Related behavior can be found in the LB healing tests.`
+	
+    `Reason: As written, this is duplicated in cafe. Related behavior can be found in the LB healing tests.`
 
 22. Multiple cloud load balancers, one goes into Err/Invalid before scale up, then eventually fixes itself
 	- Create a group with 2 CLBs & non-min servers

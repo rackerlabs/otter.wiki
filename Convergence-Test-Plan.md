@@ -58,18 +58,33 @@ Each generated scenario will be composed of a sequence of the following event op
 ## Test Cases
 
 1.  Scale Up: Given the number of permutations of this test, this will use generative testing to exercise various scaling factors, min/max constraints, policy types, and load balancers
-    - Create a scaling group with various launch configuration data
-    - Scale up by X servers
-    - Validate end group state
+	> - Create a scaling group with various launch configuration data
+	> - Scale up by X servers
+	> - Validate end group state
+	
+	- **CATC-c001**: Basic cases 
+	
+	` Covered in cafe`
+	
 2.  Scale Down:  Given the number of permutations of this test, this will use generative testing to exercise various scaling factors, min/max constraints, and cloud load balancers
-	- Create a scaling group with various launch configuration data
-	- Scale down by X servers
-	- Validate end group state
+	> - Create a scaling group with various launch configuration data
+	> - Scale down by X servers
+	> - Validate end group state
+	
+	- **CATC-c002**: Basic cases 
+	
+	` Covered in cafe`
+	
 3.  Multiple Scaling Policies: Given the number of permutations of this test, this will use generative testing to exercise various scaling factors, min/max constraints, and cloud load balancers
-	- Create a scaling group with various launch configuration data
-	- Create X scaling policies, some increasing and some decreasing
-	- Apply the policies in sequence (with variable amounts of time between policy executions)
-	- Validate end group state, taking into account cool-down times
+	> - Create a scaling group with various launch configuration data
+	> - Create X scaling policies, some increasing and some decreasing
+	> - Apply the policies in sequence (with variable amounts of time between policy executions)
+	> - Validate end group state, taking into account cool-down times
+	
+	- **CATC-c003**: Basic cases 
+	
+	` Covered in cafe`
+	
 4.  Out of Band Delete (OOBD): Scale after delete below min. This case validates that hen out of band deletions bring the number of active servers below the group min, the servers are replaced up to the group min when convergence is triggered.
 	> - Create a group with N minimum servers  
 	> - Delete N/2 servers out of band  
@@ -155,8 +170,9 @@ Each generated scenario will be composed of a sequence of the following event op
 	- Use mimic to cause one to transition from ACTIVE->ERROR
 	- Update config (Ex. change MAX)
 	- Validate that errored servers are reaped and replaced
-14.  Repeat tests 4-12 with an associated CLB
 
+14.  ~~Repeat tests 4-12 with an associated CLB~~
+	`Reason: This coverage is documented in each of the individual cases`
 
 
 15. OOB at CLB max: (WHITEBOX) Scale to CLB max after OOBD
@@ -171,12 +187,14 @@ Each generated scenario will be composed of a sequence of the following event op
 	- **CATC-015-b**: Group max > CLB max  
 	`test_scaling_to_clb_max_after_oob_delete_type2`
 
-16. Metadata: (WHITEBOX) Scale over group max after metadata removal
-	- Create a scaling group
-	- Scale to MAX servers
-	- Remove Autoscale metadata from ‘z’ servers
-	- Attempt to scale up (i.e. beyond max)
-	- Validate that group returns to max associated servers and does not overshoot
+16. ~~Metadata: (WHITEBOX) Scale over group max after metadata removal~~
+	- ~~Create a scaling group~~
+	- ~~Scale to MAX servers~~
+	- ~~Remove Autoscale metadata from ‘z’ servers~~
+	- ~~Attempt to scale up (i.e. beyond max)~~
+	- ~~Validate that group returns to max associated servers and does not overshoot~~
+	
+	`Reason: Effective duplicate of case 18`
 	
 17. Metadata w/CLB: (WHITEBOX) Scale over group max after metadata removal, Where Group MAX < CLB max (NOTE: Autoscale does not take responsibility for incorrect behavior after metadata tampering)
 
@@ -196,7 +214,8 @@ Each generated scenario will be composed of a sequence of the following event op
 	> - Remove Autoscale metadata from ‘z’ servers
 	> - Attempt to scale up (i.e. beyond max)
 	> - Validate that group attempts to return to max associated servers and does not overshoot
-	> - It is expected that this group would enter an error state due to being unable to add servers to the load balancer
+	> - It is expected that a scaling attempt at the group max will return an error and trigger convergence
+	
 	- **CATC-018-a**: Group max == CLB max  
 	`test_scale_over_group_max_after_metadata_removal`
 	
@@ -207,13 +226,16 @@ Each generated scenario will be composed of a sequence of the following event op
 	- Delete the CLB or otherwise cause it to return 404
 	- Attempt to scale up
 	- validate that the group enters a TBD error state
-21.  Switch load balancers before scale (NOTE: This scenario has been extensively discussed, and this is the current expected behavior as documented in TBD)
-	- Create a group with CLB-A
-	- Scale to X servers
-	- Modify config to change to CLB-B
-	- Scale to Y servers
-	- Confirm that the first X servers are on CLB-A and the next Y on CLB-B
-	- Scale down to min (0) – confirm that all servers successfully scale down
+
+21.  ~~Switch load balancers before scale (NOTE: This scenario has been extensively discussed, and this is the current expected behavior as documented in TBD)~~
+	- ~~Create a group with CLB-A~~
+	- ~~Scale to X servers~~
+	- ~~Modify config to change to CLB-B~~
+	- ~~Scale to Y servers~~
+	- ~~Confirm that the first X servers are on CLB-A and the next Y on CLB-B~~
+	- ~~Scale down to min (0) – confirm that all servers successfully scale down~~
+	`Reason: As written, this is duplicated in cafe. Related behavior can be found in the LB healing tests.`
+
 22. Multiple cloud load balancers, one goes into Err/Invalid before scale up, then eventually fixes itself
 	- Create a group with 2 CLBs & non-min servers
 	- Use mimic to cause one of the load balancers to go into error
@@ -248,30 +270,42 @@ v.  401: ‘no body’
 	- Create multiple policies on the group
 	- execute policies in sequence
 	- Confirm that group eventually reaches desired state
-27.  Force overshoot condition by altering config (NOTE: There are safeguards to prevent lowering MAX below actual. This might require instrumented injection or the case be deemed unneeded)
-	- Create a scaling group
-	- Scale to N servers
-	- Update launch config to max less than N
-	- Expect excess servers to be deleted
-28. Force undershoot condition by altering config
-	- Create a scaling group with X min servers
-	- Scale up by Y servers
-	- Update launch config to min = X + Y -1
-	- Validate expected group state
+27.  ~~Force overshoot condition by altering config (NOTE: There are safeguards to prevent lowering MAX below actual. This might require instrumented injection or the case be deemed unneeded)~~
+	- ~~Create a scaling group~~
+	- ~~Scale to N servers~~
+	- ~~Update launch config to max less than N~~
+	- ~~Expect excess servers to be deleted~~
+	
+	` Reason: Covered in cafe`
+
+28. ~~Force undershoot condition by altering config~~
+	- ~~Create a scaling group with X min servers~~
+	- ~~Scale up by Y servers~~
+	- ~~Update launch config to min = X + Y -1~~
+	- ~~Validate expected group state~~
+
+	` Reason: Covered in cafe`
+	
 29. Simulate accidental overshoot due to Nova 500 without an actual failure
 	- Create a scaling group
 	- Scale up by X
 	- Use mimic to cause Nova to return a 500 but build the server anyway
 	- Confirm that any excess builds are stopped and the correct number of servers is produced
-30. Scheduled Policy Interactions (Possibly redundant with Cafe tests)
-	- Test the following scenarios
-		- Scheduled scale up/down policy executed during scale up/down by percent
-		- Scheduled scale down policy executed during scale up/down by increment
-		- Scheduled scale up/down policy executed during scale to exactly
-31. Race Conditions (Optional) Race conditions are difficult to simulate and the previously seen cases  are unlikely to occur in the wild. The best way to simulate race conditions requires taking into account which API node receives a given request.
-	- Scale to max_i +3, then change config to allow
-	- Scale to max_i -3 then change config max_f to max_i – 5
-	- Execute scheduled policy
+
+30. ~~Scheduled Policy Interactions (Possibly redundant with Cafe tests)~~
+	- ~~Test the following scenarios~~
+		- ~~Scheduled scale up/down policy executed during scale up/down by percent~~
+		- ~~Scheduled scale down policy executed during scale up/down by increment~~
+		- ~~Scheduled scale up/down policy executed during scale to exactly~~
+
+	` Reason: Covered in cafe`
+
+31. ~~Race Conditions (Optional) Race conditions are difficult to simulate and the previously seen cases  are unlikely to occur in the wild. The best way to simulate race conditions requires taking into account which API node receives a given request.~~
+	- ~~Scale to max_i +3, then change config to allow~~
+	- ~~Scale to max_i -3 then change config max_f to max_i – 5~~
+	- ~~Execute scheduled policy~~
+
+	` Reason: This is not practical to implement`
 
 
 ## Convergence Testing Completion Criteria

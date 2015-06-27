@@ -312,16 +312,16 @@ v.  401: ‘no body’
 ## LB Self-Healing Tests (WIP)
 1. Servers managed by autoscale SHALL be only on the nodes on the load-balancers in their launch config after convergence is triggered.
 
-    - 1 group, 1 LB in config:
+    - (LBSH-001) 1 group, 1 LB in config:
         - Server node removed from LB
         - Assert: Server is put back
 
-    - 1 group,  LB1 in config,  LB2 not in any autoscale configs:
+    - (LBSH-002) 1 group,  LB1 in config,  LB2 not in any autoscale configs:
         - Server node moved from LB1 to LB2
         - Assert: Server put back on LB1
         - Assert: Server removed from LB2
 
-    - 1 group,  LB1 in config,  LB2 not in any autoscale configs:
+    - (LBSH-003) 1 group,  LB1 in config,  LB2 not in any autoscale configs:
         - Server node added to LB2 (now on both)
         - Assert: Server  still on LB1
         - Assert: Server removed from LB2

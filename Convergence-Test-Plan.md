@@ -329,7 +329,7 @@ v.  401: ‘no body’
 2. Load balancers used in autoscale configureations MAY have non-autoscale servers on them and Convergence SHALL only clean up servers managed by autoscale.
 
     (This test is largely covered by the others, but it is straightforward and can also be applied to RCV3 so I would advocate including it anyway.)
-    - 1 group, 1 LB in config, N > 2  non-autoscale servers on LB:
+    - (LBSH-004) 1 group, 1 LB in config, N > 2  non-autoscale servers on LB:
             - Servers should be directly created with Nova and added in a way that allows reuse for CLBs and RCV3
         - Remove Autoscale server from LB
         - Remove 1 non-otter server from LB

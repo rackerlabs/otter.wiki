@@ -312,16 +312,16 @@ v.  401: ‘no body’
 ## LB Self-Healing Tests (WIP)
 1. Servers managed by autoscale SHALL be only on the nodes on the load-balancers in their launch config after convergence is triggered.
 
-    - (LBSH-001) 1 group, 1 LB in config:
+    - [1 group, 1 LB in config](https://github.com/rackerlabs/otter/issues/1481):
         - Server node removed from LB
         - Assert: Server is put back
 
-    - (LBSH-002) 1 group,  LB1 in config,  LB2 not in any autoscale configs:
+    - [1 group,  LB1 in config,  LB2 not in any autoscale configs](https://github.com/rackerlabs/otter/issues/1482):
         - Server node moved from LB1 to LB2
         - Assert: Server put back on LB1
         - Assert: Server removed from LB2
 
-    - (LBSH-003) 1 group,  LB1 in config,  LB2 not in any autoscale configs:
+    - [1 group,  LB1 in config,  LB2 not in any autoscale configs](https://github.com/rackerlabs/otter/issues/1483):
         - Server node added to LB2 (now on both)
         - Assert: Server  still on LB1
         - Assert: Server removed from LB2
@@ -329,7 +329,7 @@ v.  401: ‘no body’
 2. Load balancers used in autoscale configureations MAY have non-autoscale servers on them and Convergence SHALL only clean up servers managed by autoscale.
 
     (This test is largely covered by the others, but it is straightforward and can also be applied to RCV3 so I would advocate including it anyway.)
-    - (LBSH-004) 1 group, 1 LB in config, N > 2  non-autoscale servers on LB:
+    - [1 group, 1 LB in config, N > 2  non-autoscale servers on LB](https://github.com/rackerlabs/otter/issues/1484):
             - Servers should be directly created with Nova and added in a way that allows reuse for CLBs and RCV3
         - Remove Autoscale server from LB
         - Remove 1 non-otter server from LB
@@ -337,7 +337,7 @@ v.  401: ‘no body’
             - Assert: non-otter server is not put back
             - Assert: Untouched non-autoscale servers are untouched
 
-     - (LBSH-005) 2 groups, 1 server, 1 LB each; 1 non-autoscale node3 on both LB1 and LB2, 1 non-autoscale node4 on LB1, 1 non-autoscale node5 on LB2
+     - [2 groups, 1 server, 1 LB each; 1 non-autoscale node3 on both LB1 and LB2, 1 non-autoscale node4 on LB1, 1 non-autoscale node5 on LB2](https://github.com/rackerlabs/otter/issues/1485)
         - Switch servers between LB1 and LB2
         - Trigger convergence on group 2
             - Assert: server2 is removed from LB1
@@ -353,13 +353,13 @@ v.  401: ‘no body’
             - Assert: node4 on LB1
             - Assert: node5 on LB2
 
-    - (LBSH-006) 1 group, 2 servers, LB1 on group, LB2 not on group
+    - [1 group, 2 servers, LB1 on group, LB2 not on group](https://github.com/rackerlabs/otter/issues/1486)
         - Disown 1 server
         - Move disowned server to LB2
         - Trigger convergence:
             - Assert: moved server is not moved back to LB1
 
-    - (LBSH-007) 1 group, n servers, LB1 on group, LB2 not on group
+    - [1 group, n servers, LB1 on group, LB2 not on group](https://github.com/rackerlabs/otter/issues/1487)
         - Disown 1 server
         - Add disowned server to LB2 as well as LB1
         - Trigger convergence:
@@ -368,7 +368,7 @@ v.  401: ‘no body’
 
 3. When convergence is triggered all LB nodes corresponding to autoscale servers SHALL have an associated port that is included in the autoscale launch configuration they server was created with. (ie: autoscaled servers are only on those ports they’re supposed to be on)
 
-    - (LBSH-008) 2 Scaling groups on the same CLB
+    - [2 Scaling groups on the same CLB](https://github.com/rackerlabs/otter/issues/1488)
         - (group 1 on port 80, group 2 on port 8080, min 1 server.
         - Wait until active.
         - Move group 1’s server from port 80 to port 8080.
@@ -377,7 +377,7 @@ v.  401: ‘no body’
             - Assert that group 2’s server is only on port 8080.
 
     (Even if a different autoscale group uses the wrong port, fix a server if its group config does not.)
-    - (LBSH-009) 2 Scaling groups on the same CLB
+    - [2 Scaling groups on the same CLB](https://github.com/rackerlabs/otter/issues/1489)
         - (group 1 on port 80, group 2 on port 8080, min 1 server.
         - Wait until active.
         - Add a node with a server from group 1 on port 8080.
@@ -385,14 +385,14 @@ v.  401: ‘no body’
             - Assert that group 1’s server is only on port 80,
             - Assert that group 2’s server is only on port 8080.
 
-    - (LBSH-010) 1 Scaling groups, with 3 CLB configs on the same CLB, but different ports (ie: each server has three nodes on the CLB)
+    - [1 Scaling groups, with 3 CLB configs on the same CLB, but different ports (ie: each server has three nodes on the CLB)](https://github.com/rackerlabs/otter/issues/1490)
         - Create at least one server on the group (port 80, 8080, 333)
         - On the CLB, change server 1's port 80 node to port 666
         - Trigger convergence
             - Assert that group 1’s server only on port 80, 8080, and 333
 
 
-4. (LBSH-011) Tests that convergence will make sure autoscaled servers put CLB nodes back in the state they should be in:
+4. [Tests that convergence will make sure autoscaled servers put CLB nodes back in the state they should be in](https://github.com/rackerlabs/otter/issues/1491):
 
     - 1 Scaling group on 1 CLB with other non-autoscale nodes
     - Change 1 server’s CLB node status

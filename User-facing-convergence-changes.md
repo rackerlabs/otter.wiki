@@ -52,3 +52,9 @@ and below is ERROR group:
    }
 }
 ```
+
+### Pause implemented:
+Scaling group [`pause`](http://api.rackspace.com/api-ref-auto-scale.html#pauseGroup) has been implemented. Pausing a group will disallow any executions on the group. This includes policy execution via API or scheduled and triggering convergence (explained above). Any existing convergence running will be stopped. However, group configuration changes are allowed, i.e. changing group config like cooldown, min/max and so on and changing launch config like server image, flavor and so on. The group state will return `"paused": true`. 
+
+### Resume implemented:
+Scaling group [`resume`](http://api.rackspace.com/api-ref-auto-scale.html#resumeGroup) has been implemented. Resuming a group does opposite of pause: it will allow policy executions and convergence triggering. The group state will return `"paused": false`. 

@@ -14,3 +14,41 @@ There are a number of ways this will improve failure modes. For example:
 The group's behavior will remain the same in the following ways:
 - Load Balancer (LB) change: If group's LB configuration in launch configuration is changed then only newly created servers will be configured to use the new LB. For example, say a group had 5 servers (s1 to s5) configured with CLB 1. Now changing CLB from 1 to 2 and executing policy of "scale up by 1" will create 1 new server (s6), which will be put in CLB 2, and existing servers (s1 to s5) will be left on CLB 1.
 - Server config change: When server launch config is changed then any new servers created from then on will be based on new launch config. Existing servers will not be touched. However, oldest servers will be deleted when scaling down as it is now. Please note that this is not typical [rolling update feature](http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rollingupdates.html) that will keep creating new servers and deleting old ones until all the servers are as per new config. That is a feature we are considering and may be implemented in future. 
+
+## REST API changes:
+
+### New converge endpoint: 
+A new API endpoint `POST ../groups/groupId/converge` is provided which will trigger convergence. This means autoscale will get latest servers and create / delete them to bring them to the desired capacity. This is useful when for some reason the group capacity reported by autoscale is not matching what is shown by Nova/CLB. 
+
+### Group state changes: 
+One can get state of the group by calling `GET`ing [`../groups/groupId/state`](http://api.rackspace.com/api-ref-auto-scale.html#getGroupState), [`../groups/groupId`](http://api.rackspace.com/api-ref-auto-scale.html#showGroupManifest) or [`../groups`](http://api.rackspace.com/api-ref-auto-scale.html#listGroups). It will also be returned when creating groups using `POST ../groups`. The state is returned as `"group"` in `../groups/groupId/state` and as `"state"` in other APIs. This will contain new field called `"status"` that contains either `"ACTIVE"` or `"ERROR"`. ACTIVE status means group is converging and everything is fine. ERROR status means autoscale has stopped converging due to some irrecoverable error that requires user attention. When this happens another field `"error"` is provided that will contain list of errors autoscale encountered. The error is given as JSON object that will contain `"message"` and possibly other fields. For example, below is active group:
+```
+{
+   "group":{
+      "paused":false,
+      "pendingCapacity":0,
+      "name":"testscalinggroup198547",
+      "active":[],
+      "activeCapacity":0,
+      "desiredCapacity":0,
+      "status": "ACTIVE"
+   }
+}
+``` 
+and below is ERROR group:
+```
+{
+   "group":{
+      "paused":false,
+      "pendingCapacity":0,
+      "name":"testscalinggroup198547",
+      "active":[],
+      "activeCapacity":0,
+      "desiredCapacity":0,
+      "status": "ERROR",
+      "errors": [
+         {"message": "Cloud load balancer 85621 is being deleted"}
+      ]
+   }
+}
+```

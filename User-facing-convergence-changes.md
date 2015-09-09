@@ -15,6 +15,10 @@ The group's behavior will remain the same in the following ways:
 - Load Balancer (LB) change: If group's LB configuration in launch configuration is changed then only newly created servers will be configured to use the new LB. For example, say a group had 5 servers (s1 to s5) configured with CLB 1. Now changing CLB from 1 to 2 and executing policy of "scale up by 1" will create 1 new server (s6), which will be put in CLB 2, and existing servers (s1 to s5) will be left on CLB 1.
 - Server config change: When server launch config is changed then any new servers created from then on will be based on new launch config. Existing servers will not be touched. However, oldest servers will be deleted when scaling down as it is now. Please note that this is not typical [rolling update feature](http://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rollingupdates.html) that will keep creating new servers and deleting old ones until all the servers are as per new config. That is a feature we are considering and may be implemented in future. 
 
+## Behavioral changes:
+
+If a CLB configured in the group is not found / deleted, the group will be put in ERROR and server that was supposed to be added to CLB *will remain*. This is unlike current behavior where the server that couldn't be added to CLB gets deleted. 
+
 ## REST API changes:
 
 ### New converge endpoint: 

@@ -51,7 +51,8 @@ and below is ERROR group:
       "desiredCapacity":0,
       "status": "ERROR",
       "errors": [
-         {"message": "Cloud load balancer 85621 is being deleted"}
+         {"message": "Cloud load balancer 85621 is being deleted"},
+         {"message": "Server launch configuration is invalid: Invalid SSH key"}
       ]
    }
 }

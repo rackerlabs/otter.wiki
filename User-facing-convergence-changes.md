@@ -1,13 +1,10 @@
 For a slightly more formal specification of Otter's behavior under convergence, see [[Convergence Specification]].
 
-
-With an upcoming release of Otter, we will be changing otter's behavior to something we call "convergence". This means otter will try to continuously converge to the desired state of the scaling group, instead of manipulating servers only once. When this convergence process starts, it will continue until the desired number of servers are in the `ACTIVE` state.
-
-The convergence process is currently started when executing a policy. In the future, we will also automatically start the convergence process for you when otter receives internal event notifications about your servers.
+With an upcoming release of Otter, we will be changing otter's behavior to something we call "convergence". This means otter will try to continuously keep track of all servers in a scaling group, notices when a server is delete out-of-band or goes out of ACTIVE state and automatically replaces it. We call this "self-healing". Otter will also _fix_ any CLB manipulations out-of-band. 
 
 ## Behavioral changes:
 
-- If a user makes manual load balancer changes to autoscaled servers (such as moving them to a different load balancer, or just adding them to a load balancer autoscale does not know about), autoscale will will revert said change and make sure they are ONLY on the load balancers they were configured to be on.
+- If autoscaled server is manually removed from load balancer it is supposed to be on as per scaling group config, then otter will revert that change and put the server back in configured CLB. Note that it does not care if server is added to any other CLB. It only ensures that server is always there in configured CLB.
 - If a CLB configured in the group is not found / deleted, the group will be put in ERROR and server that was supposed to be added to CLB *will remain*. This is unlike current behavior where the server that couldn't be added to CLB gets deleted. 
 
 ## Non-exhaustive examples of how convergence improves failure modes:

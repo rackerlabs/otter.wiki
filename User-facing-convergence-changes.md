@@ -4,7 +4,7 @@ With an upcoming release of Otter, we will be changing otter's behavior to somet
 
 ## Behavioral changes:
 
-- If autoscaled server is manually removed from load balancer it is supposed to be on as per scaling group config, then otter will revert that change and put the server back in configured CLB. Note that it does not care if server is added to any other CLB. It only ensures that server is always there in configured CLB.
+- If autoscaled server is manually removed from load balancer it is supposed to be on as per scaling group config, then otter will revert that change and put the server back in configured CLB. Note that otter does not care if server is added to any other CLB. It only ensures that server is always there in configured CLB.
 - If a CLB configured in the group is not found / deleted, the group will be put in ERROR and server that was supposed to be added to CLB *will remain*. This is unlike current behavior where the server that couldn't be added to CLB gets deleted. 
 
 ## Non-exhaustive examples of how convergence improves failure modes:
